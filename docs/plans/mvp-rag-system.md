@@ -16,7 +16,7 @@
 
 ---
 
-## Phase A: Project Skeleton and Markdown Chunking
+## Phase A: Project Skeleton and Markdown Chunking - complete
 
 ### Task A.1: Create project skeleton
 
