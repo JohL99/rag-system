@@ -1,9 +1,0 @@
-README.md
-pyproject.toml
-src/rag_system/__init__.py
-src/rag_system.egg-info/PKG-INFO
-src/rag_system.egg-info/SOURCES.txt
-src/rag_system.egg-info/dependency_links.txt
-src/rag_system.egg-info/entry_points.txt
-src/rag_system.egg-info/requires.txt
-src/rag_system.egg-info/top_level.txt
