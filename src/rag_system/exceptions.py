@@ -23,6 +23,10 @@ class IndexNotFoundError(RagSystemError):
         super().__init__(f"No index found for project: {project}. Run `rag index` first.")
 
 
+class RetrievalError(RagSystemError):
+    type = "retrieval_error"
+
+
 class IndexFailedError(RagSystemError):
     type = "index_failed"
 

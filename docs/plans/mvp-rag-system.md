@@ -809,7 +809,8 @@ class Retriever:
         for i in range(len(results["ids"][0])):
             meta = results["metadatas"][0][i] or {}
             distance = results["distances"][0][i]
-            score = 1.0 - float(distance)
+            # Cosine distance ranges [0, 2]; clamp similarity-like score to [0, 1].
+            score = max(0.0, min(1.0, 1.0 - float(distance)))
             snippets.append(
                 Snippet(
                     file=meta.get("file", ""),

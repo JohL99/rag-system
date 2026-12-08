@@ -18,10 +18,12 @@ class Indexer:
     def __init__(self, config: ProjectConfig, backend: EmbeddingBackend):
         self.config = config
         self.backend = backend
-        self.config.ensure_data_dir()
         try:
+            self.config.ensure_data_dir()
             self.client = chromadb.PersistentClient(path=str(self.config.chroma_dir))
-            self.collection = self.client.get_or_create_collection("docs")
+            self.collection = self.client.get_or_create_collection(
+                "docs", metadata={"hnsw:space": "cosine"}
+            )
         except Exception as exc:
             raise IndexFailedError(
                 f"Failed to initialize ChromaDB index for project: {exc}"
