@@ -1,43 +1,11 @@
 """End-to-end integration test exercising the full CLI index-query flow."""
 
-import json
 from pathlib import Path
 
-import pytest
 from click.testing import CliRunner
 
 from rag_system.cli import cli
-from rag_system.router import RagRouter
-
-
-@pytest.fixture
-def runner():
-    return CliRunner()
-
-
-@pytest.fixture
-def sample_project() -> Path:
-    return Path("tests/fixtures/sample-docs").resolve()
-
-
-@pytest.fixture(autouse=True)
-def patch_router_backend(monkeypatch, backend):
-    """Reuse the session embedding backend so each CLI invocation does not reload the model."""
-
-    def _get_router():
-        return RagRouter(embedding_backend=backend)
-
-    monkeypatch.setattr("rag_system.cli._get_router", _get_router)
-
-
-@pytest.fixture(autouse=True)
-def set_rag_data_dir(monkeypatch, tmp_path: Path):
-    """Point the CLI data directory at a per-test temp path."""
-    monkeypatch.setenv("RAG_DATA_DIR", str(tmp_path))
-
-
-def _json_output(result):
-    return json.loads(result.output)
+from tests.integration.conftest import json_output
 
 
 def test_end_to_end_cli(runner: CliRunner, sample_project: Path) -> None:
@@ -47,7 +15,7 @@ def test_end_to_end_cli(runner: CliRunner, sample_project: Path) -> None:
         ["index", "--project", str(sample_project), "--docs-dir", "."],
     )
     assert index_result.exit_code == 0, index_result.output
-    index_data = _json_output(index_result)
+    index_data = json_output(index_result)
     assert index_data["chunks_created"] > 0
     assert index_data["files_indexed"] > 0
 
@@ -65,7 +33,7 @@ def test_end_to_end_cli(runner: CliRunner, sample_project: Path) -> None:
         ],
     )
     assert query_result.exit_code == 0, query_result.output
-    data = _json_output(query_result)
+    data = json_output(query_result)
     assert data["query"] == "authentication"
     assert data["count"] > 0
     assert any("auth" in snippet["file"].lower() for snippet in data["results"])
@@ -86,15 +54,16 @@ def test_exclude_glob_skips_archive_directory(runner: CliRunner, sample_project:
         ],
     )
     assert index_result.exit_code == 0, index_result.output
-    index_data = _json_output(index_result)
+    index_data = json_output(index_result)
     assert index_data["chunks_created"] > 0
     assert index_data["files_indexed"] > 0
 
+    # Query with text that is unique to the excluded archive fixture.
     query_result = runner.invoke(
         cli,
         [
             "query",
-            "legacy authentication",
+            "custom token format shared secret",
             "--project",
             str(sample_project),
             "--docs-dir",
@@ -104,7 +73,7 @@ def test_exclude_glob_skips_archive_directory(runner: CliRunner, sample_project:
         ],
     )
     assert query_result.exit_code == 0, query_result.output
-    data = _json_output(query_result)
-    assert data["count"] > 0
+    data = json_output(query_result)
     assert not any("archive" in snippet["file"].lower() for snippet in data["results"])
+    # The auth.md fixture should still surface because it is not excluded.
     assert any("auth" in snippet["file"].lower() for snippet in data["results"])
