@@ -77,9 +77,7 @@ def test_status_before_indexing_returns_not_indexed(
     assert data["chunk_count"] == 0
 
 
-def test_status_after_indexing_returns_indexed(
-    runner: CliRunner, sample_project: Path
-) -> None:
+def test_status_after_indexing_returns_indexed(runner: CliRunner, sample_project: Path) -> None:
     runner.invoke(cli, ["index", "--project", str(sample_project), "--docs-dir", "."])
 
     result = runner.invoke(cli, ["status", "--project", str(sample_project)])
@@ -90,9 +88,7 @@ def test_status_after_indexing_returns_indexed(
     assert data["chunk_count"] > 0
 
 
-def test_query_after_indexing_returns_json_results(
-    runner: CliRunner, sample_project: Path
-) -> None:
+def test_query_after_indexing_returns_json_results(runner: CliRunner, sample_project: Path) -> None:
     runner.invoke(cli, ["index", "--project", str(sample_project), "--docs-dir", "."])
 
     result = runner.invoke(

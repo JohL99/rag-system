@@ -39,7 +39,9 @@ def client():
 
 
 def test_query_missing_docs_dir_returns_error(client: TestClient, empty_project: Path) -> None:
-    response = client.post("/query", json={"query": "authentication", "project_path": str(empty_project)})
+    response = client.post(
+        "/query", json={"query": "authentication", "project_path": str(empty_project)}
+    )
 
     assert response.status_code == 400
     body = response.json()
@@ -56,7 +58,9 @@ def test_index_fixture_project_returns_chunks(client: TestClient, sample_project
     assert body["files_indexed"] > 0
 
 
-def test_status_before_indexing_returns_not_indexed(client: TestClient, sample_project: Path) -> None:
+def test_status_before_indexing_returns_not_indexed(
+    client: TestClient, sample_project: Path
+) -> None:
     response = client.get("/status", params={"project_path": str(sample_project)})
 
     assert response.status_code == 200, response.text
@@ -80,7 +84,8 @@ def test_query_after_indexing_returns_results(client: TestClient, sample_project
     client.post("/index", json={"project_path": str(sample_project), "docs_dir": "."})
 
     response = client.post(
-        "/query", json={"query": "authentication", "project_path": str(sample_project), "docs_dir": "."}
+        "/query",
+        json={"query": "authentication", "project_path": str(sample_project), "docs_dir": "."},
     )
 
     assert response.status_code == 200, response.text

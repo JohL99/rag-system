@@ -66,8 +66,9 @@ def test_query_delegates_to_retriever(sample_project: Path, tmp_path: Path) -> N
 
     retriever = MagicMock()
     retriever.query.return_value = expected_response
-    with patch.object(router, "_config", return_value=cfg), patch(
-        "rag_system.router.Retriever", return_value=retriever
+    with (
+        patch.object(router, "_config", return_value=cfg),
+        patch("rag_system.router.Retriever", return_value=retriever),
     ):
         response = router.query(query_request, data_dir=str(tmp_path / "rag-data"))
 
@@ -87,8 +88,9 @@ def test_index_delegates_to_indexer(sample_project: Path, tmp_path: Path) -> Non
 
     indexer = MagicMock()
     indexer.run.return_value = expected_result
-    with patch.object(router, "_config", return_value=cfg), patch(
-        "rag_system.router.Indexer", return_value=indexer
+    with (
+        patch.object(router, "_config", return_value=cfg),
+        patch("rag_system.router.Indexer", return_value=indexer),
     ):
         result = router.index(index_request, data_dir=str(tmp_path / "rag-data"))
 
@@ -109,8 +111,9 @@ def test_status_returns_indexed_true_when_collection_exists(
     client = MagicMock()
     client.get_collection.return_value = collection
 
-    with patch.object(router, "_config", return_value=cfg), patch(
-        "rag_system.router.chromadb.PersistentClient", return_value=client
+    with (
+        patch.object(router, "_config", return_value=cfg),
+        patch("rag_system.router.chromadb.PersistentClient", return_value=client),
     ):
         status = router.status(str(sample_project), data_dir=str(data_dir))
 
@@ -133,8 +136,9 @@ def test_status_returns_indexed_false_when_collection_missing(
     client.get_collection.side_effect = NotFoundError("Collection docs does not exist")
 
     mock_config = MagicMock(return_value=cfg)
-    with patch.object(router, "_config", mock_config), patch(
-        "rag_system.router.chromadb.PersistentClient", return_value=client
+    with (
+        patch.object(router, "_config", mock_config),
+        patch("rag_system.router.chromadb.PersistentClient", return_value=client),
     ):
         status = router.status(str(sample_project), data_dir=str(data_dir))
 
@@ -152,9 +156,10 @@ def test_status_returns_indexed_false_when_no_chroma_dir(
     data_dir = tmp_path / "rag-data"
     cfg = _resolved_config(sample_project, data_dir)
 
-    with patch.object(router, "_config", return_value=cfg), patch(
-        "rag_system.router.chromadb.PersistentClient"
-    ) as mock_client:
+    with (
+        patch.object(router, "_config", return_value=cfg),
+        patch("rag_system.router.chromadb.PersistentClient") as mock_client,
+    ):
         status = router.status(str(sample_project), data_dir=str(data_dir))
 
     assert isinstance(status, IndexStatus)
@@ -174,9 +179,7 @@ def test_purge_deletes_project_data_dir(sample_project: Path, tmp_path: Path) ->
 
     result = router.purge(str(sample_project), data_dir=str(data_dir))
 
-    assert result == PurgeResult(
-        success=True, project=str(cfg.project_path), purged=True
-    )
+    assert result == PurgeResult(success=True, project=str(cfg.project_path), purged=True)
     assert not cfg.project_data_dir.exists()
 
 
@@ -217,9 +220,10 @@ def test_query_wraps_unexpected_retriever_error(sample_project: Path, tmp_path: 
     mock_config = MagicMock()
     cfg = _resolved_config(sample_project, tmp_path / "rag-data")
     mock_config.return_value = cfg
-    with patch.object(router, "_config", mock_config), patch(
-        "rag_system.router.Retriever"
-    ) as mock_retriever_cls:
+    with (
+        patch.object(router, "_config", mock_config),
+        patch("rag_system.router.Retriever") as mock_retriever_cls,
+    ):
         mock_retriever_cls.side_effect = RuntimeError("boom")
         with pytest.raises(RetrievalError):
             router.query(request, data_dir=str(tmp_path / "rag-data"))
@@ -232,17 +236,16 @@ def test_index_wraps_unexpected_indexer_error(sample_project: Path, tmp_path: Pa
     mock_config = MagicMock()
     cfg = _resolved_config(sample_project, tmp_path / "rag-data")
     mock_config.return_value = cfg
-    with patch.object(router, "_config", mock_config), patch(
-        "rag_system.router.Indexer"
-    ) as mock_indexer_cls:
+    with (
+        patch.object(router, "_config", mock_config),
+        patch("rag_system.router.Indexer") as mock_indexer_cls,
+    ):
         mock_indexer_cls.side_effect = RuntimeError("boom")
         with pytest.raises(IndexFailedError):
             router.index(request, data_dir=str(tmp_path / "rag-data"))
 
 
-def test_status_wraps_unexpected_chromadb_error(
-    sample_project: Path, tmp_path: Path
-) -> None:
+def test_status_wraps_unexpected_chromadb_error(sample_project: Path, tmp_path: Path) -> None:
     router = RagRouter(embedding_backend=FakeBackend())
     data_dir = tmp_path / "rag-data"
     cfg = _resolved_config(sample_project, data_dir)

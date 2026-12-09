@@ -95,7 +95,11 @@ def query(
         else:
             lines = [f"Query: {response.query}", ""]
             for snippet in response.results:
-                section = " > ".join(snippet.section) if isinstance(snippet.section, list) else snippet.section
+                section = (
+                    " > ".join(snippet.section)
+                    if isinstance(snippet.section, list)
+                    else snippet.section
+                )
                 lines.append(f"## {snippet.file} > {section} (score: {snippet.score:.3f})")
                 lines.append(snippet.content)
             click.echo("\n".join(lines))
