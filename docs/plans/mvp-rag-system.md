@@ -865,7 +865,7 @@ git commit -m "feat: add semantic retriever over chromadb"
 
 ---
 
-## Phase C: Interfaces
+## Phase C: Interfaces - complete
 
 ### Task C.1: Implement shared router logic
 
@@ -1272,7 +1272,7 @@ git commit -m "feat: add mcp stdio server"
 
 ---
 
-## Phase D: Verification and Documentation
+## Phase D: Verification and Documentation - complete
 
 ### Task D.1: Add sample docs fixture and run full integration test
 
