@@ -543,7 +543,7 @@ git commit -m "feat: add heading-aware markdown chunker"
 
 ---
 
-## Phase B: Indexer, Retriever, and Embeddings
+## Phase B: Indexer, Retriever, and Embeddings - complete
 
 ### Task B.1: Implement embedding backend abstraction
 
@@ -931,6 +931,11 @@ class RagRouter:
         return {"success": True, "project": str(cfg.project_path), "purged": True}
 ```
 
+**Implementation notes:**
+- The router accepts an optional `data_dir` argument on each method so that the CLI/HTTP layers can pass `--data-dir` / `RAG_DATA_DIR` overrides without mutating request models.
+- `purge()` returns a `PurgeResult` Pydantic model (which serializes to the dict shape shown above) and wraps `shutil.rmtree()` failures in a typed `purge_failed` error.
+- Unexpected third-party errors during query/index/status are translated into typed `RagSystemError` subclasses; already-typed errors are allowed to propagate.
+
 **Step 2: Run tests**
 
 Run: `pytest tests/unit/test_router.py -v`
@@ -939,7 +944,7 @@ Expected: PASS.
 **Step 3: Commit**
 
 ```bash
-git add src/rag_system/router.py tests/unit/test_router.py
+git add src/rag_system/router.py src/rag_system/exceptions.py src/rag_system/models.py tests/unit/test_router.py
 git commit -m "feat: add shared rag router"
 ```
 

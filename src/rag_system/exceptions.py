@@ -45,3 +45,7 @@ class InvalidTopKError(RagSystemError):
 
 class EmbeddingBackendError(RagSystemError):
     type = "embedding_backend_error"
+
+
+class PurgeError(RagSystemError):
+    type = "purge_failed"

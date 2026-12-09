@@ -58,3 +58,9 @@ class ErrorDetail(BaseModel):
 class ErrorResponse(BaseModel):
     success: bool = False
     error: ErrorDetail
+
+
+class PurgeResult(BaseModel):
+    success: bool = True
+    project: str
+    purged: bool

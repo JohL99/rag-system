@@ -215,6 +215,7 @@
   - `invalid_query` — empty or too-long query.
   - `invalid_top_k` — `top_k` out of allowed range.
   - `embedding_backend_error` — configured embedding backend failed.
+  - `purge_failed` — deleting the project index failed (e.g., permissions).
   - `internal_error` — catch-all for unexpected failures.
 - **Behavior rules:**
   - CLI prints structured error to stderr as JSON by default; `--format markdown` renders a short human-readable line.
