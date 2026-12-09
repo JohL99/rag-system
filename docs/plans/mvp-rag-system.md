@@ -1171,6 +1171,10 @@ def test_query_missing_docs_dir(tmp_path):
 Run: `pytest tests/integration/test_http.py -v`
 Expected: PASS.
 
+**Implementation notes**
+- The server reads `RAG_DATA_DIR` from the environment and passes `data_dir` to each `RagRouter` method. This keeps tests hermetic and lets deployments override the default `~/.rag` location without mutating request bodies.
+- `docs_dir_not_found` errors are surfaced by `RagRouter.query()`; the HTTP layer does not duplicate validation logic.
+
 **Step 4: Commit**
 
 ```bash

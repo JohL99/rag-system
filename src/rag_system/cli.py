@@ -5,7 +5,6 @@ import json
 
 import click
 
-from rag_system.config import ProjectConfig
 from rag_system.exceptions import RagSystemError
 from rag_system.models import IndexRequest, QueryRequest
 from rag_system.router import RagRouter
@@ -18,26 +17,6 @@ def _get_router() -> RagRouter:
     router with a shared embedding backend.
     """
     return RagRouter()
-
-
-def _validate_docs_dir(
-    project: str | None,
-    docs_dir: str,
-    data_dir: str | None,
-    include: str | None,
-    exclude: str | None,
-    max_chunk_size: int | None,
-) -> None:
-    """Ensure the requested docs directory exists before querying or indexing."""
-    config = ProjectConfig.resolve(
-        project_path=project,
-        docs_dir=docs_dir,
-        data_dir=data_dir,
-        include=include or "**/*.md",
-        exclude=exclude,
-        max_chunk_size=max_chunk_size or 1024,
-    )
-    config.require_docs_dir()
 
 
 @contextlib.contextmanager
@@ -99,14 +78,6 @@ def query(
 ) -> None:
     """Run a semantic query against an indexed project."""
     with _handle_rag_errors():
-        _validate_docs_dir(
-            project=project,
-            docs_dir=docs_dir,
-            data_dir=ctx.obj["data_dir"],
-            include=include,
-            exclude=exclude,
-            max_chunk_size=max_chunk_size,
-        )
         router = _get_router()
         request = QueryRequest(
             project_path=project,

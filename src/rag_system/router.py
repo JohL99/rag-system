@@ -60,6 +60,7 @@ class RagRouter:
     ) -> QueryResponse:
         """Resolve the project config and run a semantic query."""
         config = self._config(request, data_dir=data_dir)
+        config.require_docs_dir()
         try:
             retriever = Retriever(config, self.embedding_backend)
         except RagSystemError:
