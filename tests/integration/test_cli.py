@@ -44,6 +44,7 @@ def test_status_before_indexing_returns_not_indexed(
     data = json_output(result)
     assert data["indexed"] is False
     assert data["chunk_count"] == 0
+    assert data["file_count"] == 0
 
 
 def test_status_after_indexing_returns_indexed(runner: CliRunner, sample_project: Path) -> None:
@@ -55,6 +56,7 @@ def test_status_after_indexing_returns_indexed(runner: CliRunner, sample_project
     data = json_output(result)
     assert data["indexed"] is True
     assert data["chunk_count"] > 0
+    assert data["file_count"] > 0
 
 
 def test_query_after_indexing_returns_json_results(runner: CliRunner, sample_project: Path) -> None:

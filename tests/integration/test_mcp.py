@@ -79,6 +79,7 @@ async def test_docs_status_reflects_index_state(mcp_server: FastMCP, sample_proj
         )
     )
     assert before["indexed"] is False
+    assert before["file_count"] == 0
 
     await mcp_server.call_tool(
         "index_docs",
@@ -93,6 +94,7 @@ async def test_docs_status_reflects_index_state(mcp_server: FastMCP, sample_proj
     )
     assert after["indexed"] is True
     assert after["chunk_count"] > 0
+    assert after["file_count"] > 0
 
 
 @pytest.mark.anyio

@@ -67,6 +67,7 @@ def test_status_before_indexing_returns_not_indexed(
     body = response.json()
     assert body["indexed"] is False
     assert body["chunk_count"] == 0
+    assert body["file_count"] == 0
 
 
 def test_status_after_indexing_returns_indexed(client: TestClient, sample_project: Path) -> None:
@@ -78,6 +79,7 @@ def test_status_after_indexing_returns_indexed(client: TestClient, sample_projec
     body = response.json()
     assert body["indexed"] is True
     assert body["chunk_count"] > 0
+    assert body["file_count"] > 0
 
 
 def test_query_after_indexing_returns_results(client: TestClient, sample_project: Path) -> None:

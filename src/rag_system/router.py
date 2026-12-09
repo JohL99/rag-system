@@ -114,6 +114,7 @@ class RagRouter:
             return IndexStatus(
                 project=str(config.project_path),
                 indexed=True,
+                file_count=config.indexed_file_count(),
                 chunk_count=chunk_count,
             )
         except NotFoundError:

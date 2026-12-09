@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, computed_field
 
 
 class QueryRequest(BaseModel):
@@ -48,6 +48,17 @@ class IndexResult(BaseModel):
     chunks_created: int
     duration_ms: int
     errors: list[str] = Field(default_factory=list)
+    files_seen: int = 0
+
+    @computed_field
+    @property
+    def up_to_date(self) -> bool:
+        return (
+            self.files_seen > 0
+            and self.files_indexed == 0
+            and self.chunks_created == 0
+            and not self.errors
+        )
 
 
 class ErrorDetail(BaseModel):

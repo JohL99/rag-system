@@ -99,10 +99,12 @@ def test_run_indexes_files_and_stores_chunks(sample_project, tmp_path):
     result = indexer.run()
 
     assert result.project == str(sample_project.resolve())
+    assert result.files_seen == 3
     assert result.files_indexed == 3
     assert result.chunks_created > 0
     assert result.errors == []
     assert result.duration_ms >= 0
+    assert result.up_to_date is False
 
     count = indexer.collection.count()
     assert count == result.chunks_created
@@ -119,8 +121,11 @@ def test_run_is_incremental_on_unchanged_files(sample_project, tmp_path):
     first = indexer.run()
     second = indexer.run()
 
+    assert first.files_seen == 3
+    assert second.files_seen == 3
     assert second.files_indexed == 0
     assert second.chunks_created == 0
+    assert second.up_to_date is True
     assert indexer.collection.count() == first.chunks_created
 
 
@@ -134,6 +139,8 @@ def test_run_reindexes_changed_file(sample_project, tmp_path):
     (sample_project / "docs" / "auth.md").write_text("# Auth\n\n## Login\n\nUse SAML.\n")
     second = indexer.run()
 
+    assert first.files_seen == 3
+    assert second.files_seen == 3
     assert second.files_indexed == 1
     assert second.chunks_created > 0
     assert indexer.collection.count() == first.chunks_created
@@ -153,6 +160,8 @@ def test_run_removes_stale_chunks_when_file_shrinks(sample_project, tmp_path):
     long_file.write_text("# Long\n\nshort.\n")
     second = indexer.run()
 
+    assert first.files_seen == 4
+    assert second.files_seen == 4
     assert second.files_indexed == 1
     stored_long_ids = [id_ for id_ in indexer.collection.get()["ids"] if "long.md" in id_]
     assert len(stored_long_ids) == 1
@@ -169,9 +178,11 @@ def test_run_indexes_readme_only_project(tmp_path):
 
     result = indexer.run()
 
+    assert result.files_seen == 1
     assert result.files_indexed == 1
     assert result.chunks_created == 1
     assert result.errors == []
+    assert result.up_to_date is False
 
 
 def test_run_removes_embeddings_for_deleted_files(sample_project, tmp_path):
@@ -179,11 +190,13 @@ def test_run_removes_embeddings_for_deleted_files(sample_project, tmp_path):
     backend = FakeBackend()
     indexer = Indexer(cfg, backend)
 
-    indexer.run()
+    first = indexer.run()
 
     (sample_project / "docs" / "auth.md").unlink()
     result = indexer.run()
 
+    assert first.files_seen == 3
+    assert result.files_seen == 2
     stored_ids = indexer.collection.get()["ids"]
     assert not any("auth.md" in id_ for id_ in stored_ids)
     assert result.errors == []
@@ -199,8 +212,10 @@ def test_run_records_error_for_failed_embedding(sample_project, tmp_path):
 
     assert len(result.errors) == 1
     assert "bad.md" in result.errors[0]
+    assert result.files_seen == 4
     assert result.files_indexed == 3
     assert result.chunks_created > 0
+    assert result.up_to_date is False
 
 
 def test_run_retries_failed_file_on_next_run(sample_project, tmp_path):
@@ -212,11 +227,14 @@ def test_run_retries_failed_file_on_next_run(sample_project, tmp_path):
     first = indexer.run()
     assert len(first.errors) == 1
     assert "bad.md" in first.errors[0]
+    assert first.files_seen == 4
     assert first.files_indexed == 3
 
     second = indexer.run()
+    assert second.files_seen == 4
     assert second.files_indexed == 1
     assert second.chunks_created == 1
     assert second.errors == []
+    assert second.up_to_date is False
     stored_ids = indexer.collection.get()["ids"]
     assert any("bad.md" in id_ for id_ in stored_ids)

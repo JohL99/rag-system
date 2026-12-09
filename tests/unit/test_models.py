@@ -120,9 +120,13 @@ def test_index_status_defaults():
 def test_index_result_defaults():
     result = IndexResult(project="my_project", files_indexed=3, chunks_created=12, duration_ms=250)
     assert result.project == "my_project"
+    assert result.files_seen == 0
     assert result.files_indexed == 3
     assert result.chunks_created == 12
     assert result.duration_ms == 250
     assert result.errors == []
+    assert result.up_to_date is False
     data = result.model_dump(mode="json")
+    assert data["files_seen"] == 0
+    assert data["up_to_date"] is False
     assert data["errors"] == []

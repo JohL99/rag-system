@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 
 import pytest
 
@@ -65,3 +66,48 @@ def test_project_key_length_and_stability(tmp_path):
     cfg2 = ProjectConfig.resolve(project_path=str(tmp_path))
     assert len(cfg1.project_key) == 16
     assert cfg1.project_key == cfg2.project_key
+
+
+def test_indexed_file_count_with_missing_hashes(tmp_path):
+    cfg = ProjectConfig.resolve(project_path=str(tmp_path), data_dir=str(tmp_path / "data"))
+    assert cfg.indexed_file_count() == 0
+
+
+def test_indexed_file_count_with_valid_hashes(tmp_path):
+    cfg = ProjectConfig.resolve(project_path=str(tmp_path), data_dir=str(tmp_path / "data"))
+    cfg.ensure_data_dir()
+    cfg.hashes_path.write_text('{"a.md": "hash1", "b.md": "hash2"}')
+    assert cfg.indexed_file_count() == 2
+
+
+def test_indexed_file_count_with_non_dict_hashes(tmp_path):
+    cfg = ProjectConfig.resolve(project_path=str(tmp_path), data_dir=str(tmp_path / "data"))
+    cfg.ensure_data_dir()
+    cfg.hashes_path.write_text('["a.md", "b.md"]')
+    assert cfg.indexed_file_count() == 0
+
+
+def test_indexed_file_count_with_invalid_json(tmp_path):
+    cfg = ProjectConfig.resolve(project_path=str(tmp_path), data_dir=str(tmp_path / "data"))
+    cfg.ensure_data_dir()
+    cfg.hashes_path.write_text("not json")
+    assert cfg.indexed_file_count() == 0
+
+
+def test_indexed_file_count_with_corrupt_bytes(tmp_path):
+    cfg = ProjectConfig.resolve(project_path=str(tmp_path), data_dir=str(tmp_path / "data"))
+    cfg.ensure_data_dir()
+    cfg.hashes_path.write_bytes(b"\xff\xfe")
+    assert cfg.indexed_file_count() == 0
+
+
+def test_indexed_file_count_with_unreadable_file(tmp_path, monkeypatch):
+    cfg = ProjectConfig.resolve(project_path=str(tmp_path), data_dir=str(tmp_path / "data"))
+    cfg.ensure_data_dir()
+    cfg.hashes_path.write_text('{"a.md": "hash1"}')
+
+    def raise_permission_error(*args, **kwargs):
+        raise PermissionError("denied")
+
+    monkeypatch.setattr(Path, "read_text", raise_permission_error)
+    assert cfg.indexed_file_count() == 0

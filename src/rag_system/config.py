@@ -1,4 +1,5 @@
 import hashlib
+import json
 from pathlib import Path
 
 from rag_system.exceptions import DocsDirNotFoundError, InvalidProjectPathError
@@ -62,3 +63,15 @@ class ProjectConfig:
 
     def ensure_data_dir(self) -> None:
         self.project_data_dir.mkdir(parents=True, exist_ok=True)
+
+    def indexed_file_count(self) -> int:
+        """Return the number of files recorded in the persisted hashes file."""
+        try:
+            if not self.hashes_path.exists():
+                return 0
+            hashes = json.loads(self.hashes_path.read_text())
+            return len(hashes) if isinstance(hashes, dict) else 0
+        except (OSError, ValueError):
+            # OSError covers missing/unreadable files; ValueError covers JSON
+            # decode failures and Unicode decode errors from corrupt bytes.
+            return 0

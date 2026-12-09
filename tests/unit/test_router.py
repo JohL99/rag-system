@@ -1,5 +1,6 @@
 """Unit tests for the shared RagRouter."""
 
+import json
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -105,6 +106,7 @@ def test_status_returns_indexed_true_when_collection_exists(
     data_dir = tmp_path / "rag-data"
     cfg = _resolved_config(sample_project, data_dir)
     cfg.ensure_data_dir()
+    cfg.hashes_path.write_text(json.dumps({"a": "1", "b": "2"}))
 
     collection = MagicMock()
     collection.count.return_value = 7
@@ -120,6 +122,7 @@ def test_status_returns_indexed_true_when_collection_exists(
     assert isinstance(status, IndexStatus)
     assert status.project == str(cfg.project_path)
     assert status.indexed is True
+    assert status.file_count == 2
     assert status.chunk_count == 7
     client.get_collection.assert_called_once_with("docs")
 
@@ -145,7 +148,35 @@ def test_status_returns_indexed_false_when_collection_missing(
     assert isinstance(status, IndexStatus)
     assert status.project == str(cfg.project_path)
     assert status.indexed is False
+    assert status.file_count == 0
     assert status.chunk_count == 0
+    client.get_collection.assert_called_once_with("docs")
+
+
+def test_status_file_count_falls_back_to_zero_for_unreadable_hashes(
+    sample_project: Path, tmp_path: Path
+) -> None:
+    router = RagRouter(embedding_backend=FakeBackend())
+    data_dir = tmp_path / "rag-data"
+    cfg = _resolved_config(sample_project, data_dir)
+    cfg.ensure_data_dir()
+    cfg.hashes_path.write_text("not-json")
+
+    collection = MagicMock()
+    collection.count.return_value = 5
+    client = MagicMock()
+    client.get_collection.return_value = collection
+
+    with (
+        patch.object(router, "_config", return_value=cfg),
+        patch("rag_system.router.chromadb.PersistentClient", return_value=client),
+    ):
+        status = router.status(str(sample_project), data_dir=str(data_dir))
+
+    assert isinstance(status, IndexStatus)
+    assert status.indexed is True
+    assert status.file_count == 0
+    assert status.chunk_count == 5
     client.get_collection.assert_called_once_with("docs")
 
 
@@ -164,6 +195,7 @@ def test_status_returns_indexed_false_when_no_chroma_dir(
 
     assert isinstance(status, IndexStatus)
     assert status.indexed is False
+    assert status.file_count == 0
     mock_client.assert_not_called()
 
 

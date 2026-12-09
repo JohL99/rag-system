@@ -87,6 +87,7 @@ class Indexer:
             raise IndexFailedError(f"Failed to load index hashes: {exc}") from exc
 
         current_hashes: dict[str, str] = {}
+        files_seen = len(files)
         files_indexed = 0
         chunks_created = 0
         errors: list[str] = []
@@ -160,6 +161,7 @@ class Indexer:
 
         return IndexResult(
             project=str(self.config.project_path),
+            files_seen=files_seen,
             files_indexed=files_indexed,
             chunks_created=chunks_created,
             duration_ms=duration_ms,
